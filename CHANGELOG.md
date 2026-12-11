@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+- Fix `Execute()` failing on statements without a row count (e.g. `CREATE`, `DROP`)
+- Fix result type validation
+- Fix validation for stringified dataclass annotations
+- Fix nullability inference for joins, including parameterized joins
+
 ## [0.3.1] - 2026-03-06
 
 - Remove type override suffixes during execution

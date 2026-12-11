@@ -38,3 +38,10 @@ cov-report:
     uv run coverage report
 
 cov: cov-run cov-report
+
+# Rename "## [Unreleased]" in CHANGELOG.md to the new version first.
+release version:
+    uv version {{version}}
+    git commit -m "Release v{{version}}" pyproject.toml uv.lock CHANGELOG.md
+    git tag -a v{{version}} -m "Release v{{version}}"
+    git push origin main v{{version}}
