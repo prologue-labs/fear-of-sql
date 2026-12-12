@@ -81,8 +81,9 @@ pip install fear-of-sql
 To facilitate replacing existing SQLAlchemy async call sites with
 `fear-of-sql` queries, the execution helpers support
 `AsyncSession` and `AsyncConnection` from `sqlalchemy.ext.asyncio`.
-Internally, the raw connection is extracted from the session, so
-queries participate in the active transaction.
+Queries run on the session's connection through SQLAlchemy's
+[`exec_driver_sql()`](https://docs.sqlalchemy.org/en/20/core/connections.html#working-with-driver-sql-and-raw-dbapi-connections),
+so they are committed or rolled back with the active transaction.
 
 ```python
 async with async_session() as session:
@@ -92,6 +93,24 @@ async with async_session() as session:
 
     # fear-of-sql
     user = await get_user(user_id=42).fetch_one(session)
+```
+
+### SQLAlchemy sync sessions
+
+For sync SQLAlchemy, pass the DB-API connection from your `Session`
+or `Connection` to the sync execution helpers. Queries participate
+in the active transaction. Use the parameter style of your driver
+(`%s` for psycopg).
+
+```python
+with Session(engine) as session:
+    # SQLAlchemy 2.0 sync
+    # result = session.execute(select(User).where(User.id == 42))
+    # user = result.scalar_one()
+
+    # fear-of-sql
+    dbapi_conn = session.connection().connection
+    user = get_user(user_id=42).fetch_one_sync(dbapi_conn)
 ```
 
 ## Drivers

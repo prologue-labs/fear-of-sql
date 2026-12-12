@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Fix statements on a SQLAlchemy `AsyncSession` or `AsyncConnection` with asyncpg running outside the active transaction
+- Errors raised through a SQLAlchemy `AsyncSession` or `AsyncConnection` are now `sqlalchemy.exc` exceptions, with the driver error on `.orig`
+
 ## [0.3.2] - 2026-12-11
 
 - Fix `Execute()` failing on statements without a row count (e.g. `CREATE`, `DROP`)
