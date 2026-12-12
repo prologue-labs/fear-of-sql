@@ -23,6 +23,8 @@ except ImportError:  # pragma: no cover
 try:
     import sqlalchemy.ext.asyncio
 
+    from ._sqlalchemy_executor import SQLAlchemyAsyncExecutor
+
     _SA_ASYNC_SESSION_TYPES: tuple[type, ...] = (
         sqlalchemy.ext.asyncio.AsyncSession,
     )
@@ -30,6 +32,7 @@ try:
         sqlalchemy.ext.asyncio.AsyncConnection,
     )
 except ImportError:  # pragma: no cover
+    SQLAlchemyAsyncExecutor = None  # type: ignore[assignment,misc]
     _SA_ASYNC_SESSION_TYPES = ()
     _SA_ASYNC_CONN_TYPES = ()
 
@@ -58,24 +61,19 @@ async def _async_executor(
     | sqlalchemy.ext.asyncio.AsyncSession
     | sqlalchemy.ext.asyncio.AsyncConnection,
 ) -> AsyncExecutor:
-    raw_executor: Any = executor
-
-    if isinstance(executor, _SA_ASYNC_CONN_TYPES):
-        pool_proxied = await executor.get_raw_connection()  # type: ignore[attr-defined]
-        raw_executor = pool_proxied.driver_connection
-    elif isinstance(executor, _SA_ASYNC_SESSION_TYPES):
-        sa_connection = await executor.connection()  # type: ignore[attr-defined]
-        pool_proxied = await sa_connection.get_raw_connection()
-        raw_executor = pool_proxied.driver_connection
-
-    if isinstance(raw_executor, (asyncpg.Connection, asyncpg.Pool)):
-        return AsyncpgExecutor(raw_executor)
-    if PsycopgExecutor is not None and isinstance(
-        raw_executor, _PSYCOPG_TYPES
+    if isinstance(executor, _SA_ASYNC_SESSION_TYPES):
+        executor = await executor.connection()  # type: ignore[attr-defined]
+    if SQLAlchemyAsyncExecutor is not None and isinstance(
+        executor, _SA_ASYNC_CONN_TYPES
     ):
-        return PsycopgExecutor(raw_executor)  # type: ignore[arg-type]
+        return SQLAlchemyAsyncExecutor(executor)  # type: ignore[arg-type]
 
-    msg = f"unsupported executor type: {type(raw_executor).__name__}"
+    if isinstance(executor, (asyncpg.Connection, asyncpg.Pool)):
+        return AsyncpgExecutor(executor)
+    if PsycopgExecutor is not None and isinstance(executor, _PSYCOPG_TYPES):
+        return PsycopgExecutor(executor)  # type: ignore[arg-type]
+
+    msg = f"unsupported executor type: {type(executor).__name__}"
     raise TypeError(msg)
 
 
