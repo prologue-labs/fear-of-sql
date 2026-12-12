@@ -1385,6 +1385,44 @@ async def test_sqlalchemy_async_conn_execute_rows(sa_async_conn):
 
 
 @pytest.mark.asyncio
+async def test_sqlalchemy_async_session_rollback(
+    sa_async_session, asyncpg_pool
+):
+    await Execute(
+        "INSERT INTO cards (front, back) VALUES ($1, $2)",
+        "sa_session_rollback",
+        "bye",
+    ).execute(sa_async_session)
+    await sa_async_session.rollback()
+    exe = Execute("DELETE FROM cards WHERE front = $1", "sa_session_rollback")
+    assert await exe.execute_rows(asyncpg_pool) == 0
+
+
+@pytest.mark.asyncio
+async def test_sqlalchemy_async_session_commit(sa_async_session, asyncpg_pool):
+    await Execute(
+        "INSERT INTO cards (front, back) VALUES ($1, $2)",
+        "sa_session_commit",
+        "bye",
+    ).execute(sa_async_session)
+    await sa_async_session.commit()
+    exe = Execute("DELETE FROM cards WHERE front = $1", "sa_session_commit")
+    assert await exe.execute_rows(asyncpg_pool) == 1
+
+
+@pytest.mark.asyncio
+async def test_sqlalchemy_async_conn_rollback(sa_async_conn, asyncpg_pool):
+    await Execute(
+        "INSERT INTO cards (front, back) VALUES ($1, $2)",
+        "sa_conn_rollback",
+        "bye",
+    ).execute(sa_async_conn)
+    await sa_async_conn.rollback()
+    exe = Execute("DELETE FROM cards WHERE front = $1", "sa_conn_rollback")
+    assert await exe.execute_rows(asyncpg_pool) == 0
+
+
+@pytest.mark.asyncio
 async def test_sa_psycopg_session_fetch_one(sa_psycopg_session):
     query = Query(
         "SELECT id, front, back FROM cards WHERE id = %s",
@@ -1516,6 +1554,15 @@ async def test_sa_psycopg_conn_execute_rows(sa_psycopg_conn):
     ).execute(sa_psycopg_conn)
     exe = Execute("DELETE FROM cards WHERE front = %s", "sa_psy_conn_rows")
     assert await exe.execute_rows(sa_psycopg_conn) == 1
+
+
+@pytest.mark.asyncio
+async def test_sa_psycopg_session_percent_literal(sa_psycopg_session):
+    query = Query(
+        "SELECT front FROM cards WHERE front LIKE 'bon%'",
+        result_type=str,
+    )
+    assert await query.fetch_one(sa_psycopg_session) == "bonjour"
 
 
 @pytest.mark.asyncio
