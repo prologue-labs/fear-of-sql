@@ -1,7 +1,9 @@
 # fear-of-sql
 
-[![PyPI](https://img.shields.io/pypi/v/fear-of-sql)](https://pypi.org/project/fear-of-sql/)
+[![CI](https://github.com/prologue-labs/fear-of-sql/actions/workflows/ci.yml/badge.svg?branch=main&event=push)](https://github.com/prologue-labs/fear-of-sql/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/prologue-labs/fear-of-sql/branch/main/graph/badge.svg)](https://codecov.io/gh/prologue-labs/fear-of-sql)
+[![PyPI](https://img.shields.io/pypi/v/fear-of-sql)](https://pypi.org/project/fear-of-sql/)
+[![Python Version](https://img.shields.io/pypi/pyversions/fear-of-sql.svg)](https://pypi.org/project/fear-of-sql/)
 
 [sqlx](https://github.com/launchbadge/sqlx)-inspired query validation
 for PostgreSQL in Python. Validate SQL against a real database
@@ -130,6 +132,10 @@ Validation uses `pg8000.native` internally as it exposes the column
 metadata (`table_oid`, `column_attrnum`) needed for nullability
 inference via `pg_catalog`. DB-API 2.0 compatible drivers do
 not expose this information.
+
+### PostgreSQL versions
+
+Tested in CI against PostgreSQL 11 and 17.
 
 ## Query format
 
