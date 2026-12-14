@@ -1,6 +1,7 @@
 # fear-of-sql
 
 [![PyPI](https://img.shields.io/pypi/v/fear-of-sql)](https://pypi.org/project/fear-of-sql/)
+[![codecov](https://codecov.io/gh/prologue-labs/fear-of-sql/branch/main/graph/badge.svg)](https://codecov.io/gh/prologue-labs/fear-of-sql)
 
 [sqlx](https://github.com/launchbadge/sqlx)-inspired query validation
 for PostgreSQL in Python. Validate SQL against a real database
