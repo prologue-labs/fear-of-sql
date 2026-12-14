@@ -8,6 +8,14 @@ authors = [
     { name = "Sean Moon", email = "sean@prologue-labs.com" }
 ]
 requires-python = ">=3.10"
+classifiers = [
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Typing :: Typed",
+]
 dependencies = ["pg8000>=1.29", "asyncpg>=0.27"]
 
 [build-system]
