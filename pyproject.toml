@@ -1,6 +1,6 @@
 [project]
 name = "fear-of-sql"
-version = "0.3.2"
+version = "0.3.3"
 description = "Don't fear the SQL"
 license = "MIT"
 readme = "README.md"

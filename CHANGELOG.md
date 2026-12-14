@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-14
+
 - Fix statements on a SQLAlchemy `AsyncSession` or `AsyncConnection` with asyncpg running outside the active transaction
 - Errors raised through a SQLAlchemy `AsyncSession` or `AsyncConnection` are now `sqlalchemy.exc` exceptions, with the driver error on `.orig`
 
